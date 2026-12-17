@@ -14,6 +14,9 @@ const testSchemaFiles = [
   '@bentley/aec-units-schema/AecUnits.ecschema.json',
 ].map((specifier) => require.resolve(specifier));
 
+const screenshotDirectory = "test/output/screenshots";
+fs.rmSync(screenshotDirectory, { recursive: true, force: true });
+
 // Stage test assets into one folder served as Vite's publicDir. Later copies overwrite earlier ones.
 const testPublicDir = "lib/test-public";
 fs.rmSync(testPublicDir, { recursive: true, force: true });
@@ -51,7 +54,8 @@ export default defineConfig({
         { browser: "chromium" }
       ],
       headless: true,
-      screenshotFailures: false
+      screenshotFailures: true,
+      screenshotDirectory
     },
     coverage: {
       provider: "v8",

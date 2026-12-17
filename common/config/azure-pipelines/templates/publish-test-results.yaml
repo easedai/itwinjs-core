@@ -57,6 +57,23 @@ steps:
       testRunTitle: "Core - Frontend Tests - $(Agent.OS) - ${{ parameters.nodeVersion }}"
       searchFolder: ${{ parameters.workingDir }}
     condition: succeededOrFailed()
+  - task: PythonScript@0
+    displayName: "Check for frontend browser failure screenshots"
+    condition: succeededOrFailed()
+    inputs:
+      workingDirectory: ${{ parameters.workingDir }}
+      scriptSource: inline
+      script: |
+        from pathlib import Path
+
+        if any(Path("core/frontend/test/output/screenshots").rglob("*.png")):
+            print("##vso[task.setvariable variable=hasFrontendScreenshots]true")
+  - task: PublishPipelineArtifact@1
+    displayName: "Publish frontend browser failure screenshots"
+    condition: and(succeededOrFailed(), eq(variables['hasFrontendScreenshots'], 'true'))
+    inputs:
+      targetPath: "${{ parameters.workingDir }}/core/frontend/test/output/screenshots"
+      artifact: "frontend-screenshots-$(System.JobId)"
   - task: PublishTestResults@2
     displayName: "Publish Geometry Test Results"
     inputs:
